@@ -1,7 +1,0 @@
-{
-  "port": 3000,
-  "apiBase": "https://www.sms-endless.com",
-  "apiKey": "75690b22d0584316f1e5377ad49ecbfb251262d6b6452d251067dc99044f0499",
-  "adminPassword": "admin123",
-  "publicBaseUrl": ""
-}
