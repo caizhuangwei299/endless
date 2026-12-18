@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>接码订单管理台</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- 登录 -->
+  <div id="loginView" class="login-wrap" style="display:none">
+    <div class="login-card">
+      <h1>接码订单管理台</h1>
+      <p>请输入管理员密码后登录</p>
+      <div class="field">
+        <label>管理员密码</label>
+        <input id="loginPwd" class="input" type="password" placeholder="请输入密码" autocomplete="current-password">
+      </div>
+      <button id="loginBtn" class="btn btn-primary btn-block btn-lg" style="margin-top:18px">登 录</button>
+      <p style="margin:16px 0 0;font-size:12px;text-align:center">默认密码在 config.json 中修改</p>
+    </div>
+  </div>
+
+  <!-- 管理界面 -->
+  <div id="adminView" style="display:none">
+    <div class="topbar">
+      <div class="brand"><span class="brand-logo">E</span> 接码订单管理台</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge green">已连接</span>
+        <button id="logoutBtn" class="btn btn-ghost btn-sm">退出登录</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="admin-layout">
+        <!-- 左侧：创建订单 -->
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <h2><span class="dot"></span>创建订单链接</h2>
+              <span class="sub">买家打开链接即可接码</span>
+            </div>
+
+            <div class="field">
+              <label>第一步：选择项目</label>
+              <div class="search-row">
+                <input id="projectSearch" class="input" placeholder="输入项目名称搜索，如：微信 / 抖音" autocomplete="off">
+                <button id="projectSearchBtn" class="btn btn-primary">搜索</button>
+              </div>
+              <div id="projectResults" class="project-results" style="display:none"></div>
+              <div id="projectPager" class="pager" style="display:none">
+                <button id="prevPageBtn" class="btn btn-ghost btn-sm">上一页</button>
+                <span id="pagerInfo"></span>
+                <button id="nextPageBtn" class="btn btn-ghost btn-sm">下一页</button>
+              </div>
+              <div id="selectedBox" class="selected-box" style="display:none">
+                <div>
+                  <div class="name" id="selName"></div>
+                  <div class="meta" id="selMeta"></div>
+                </div>
+                <span class="badge blue">已选择</span>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="row-2">
+              <div class="field">
+                <label>可用次数</label>
+                <input id="totalUses" class="input" type="number" min="1" max="100" value="1">
+                <span class="hint">买家最多可获取几个号码</span>
+              </div>
+              <div class="field">
+                <label>链接有效期</label>
+                <select id="expiresInHours" class="select">
+                  <option value="1">1 小时</option>
+                  <option value="6">6 小时</option>
+                  <option value="24" selected>24 小时</option>
+                  <option value="72">3 天</option>
+                  <option value="168">7 天</option>
+                  <option value="720">30 天</option>
+                  <option value="0">永久有效</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row-2" style="margin-top:12px">
+              <div class="field">
+                <label>指定运营商（可选）</label>
+                <select id="operator" class="select">
+                  <option value="">不限</option>
+                  <option value="yd">移动</option>
+                  <option value="lt">联通</option>
+                  <option value="dx">电信</option>
+                  <option value="gd">广电</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>指定地区（可选）</label>
+                <select id="origin" class="select">
+                  <option value="">不限</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top:12px">
+              <label>给买家的备注（可选）</label>
+              <input id="note" class="input" maxlength="200" placeholder="例如：知乎注册用，收到码后直接复制">
+            </div>
+
+            <button id="createBtn" class="btn btn-primary btn-lg btn-block" style="margin-top:18px" disabled>生成订单链接</button>
+
+            <div id="resultBox" class="result-box" style="display:none">
+              <div class="label">订单链接已生成，复制后发给买家</div>
+              <div class="link-row">
+                <input id="resultLink" class="input" readonly>
+                <button id="copyResultBtn" class="btn btn-soft">复制</button>
+              </div>
+              <div class="result-actions">
+                <button id="openResultBtn" class="btn btn-ghost btn-sm">打开链接</button>
+                <button id="newOrderBtn" class="btn btn-ghost btn-sm">继续创建</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：订单列表 -->
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <h2><span class="dot"></span>我已创建的订单</h2>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span id="ordersCount" class="sub"></span>
+                <button id="refreshOrdersBtn" class="btn btn-ghost btn-sm">刷新</button>
+              </div>
+            </div>
+            <div id="orderList" class="order-list"></div>
+            <div id="orderEmpty" class="empty-tip" style="display:none">还没有订单，先在左侧选择一个项目生成链接吧</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastWrap" class="toast-wrap"></div>
+  <script src="/admin.js"></script>
+</body>
+</html>
